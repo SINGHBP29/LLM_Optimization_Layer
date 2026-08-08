@@ -1,0 +1,116 @@
+{
+  "name": "prompt-compiler",
+  "displayName": "Prompt Compiler",
+  "description": "Compare original and compiled coding prompts locally, without an LLM.",
+  "version": "0.1.0",
+  "publisher": "prompt-compiler",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/REPLACE_WITH_OWNER/prompt-compiler"
+  },
+  "keywords": ["prompt", "coding-agent", "codex", "privacy", "local"],
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onCommand:promptCompiler.compilePrompt", "onCommand:promptCompiler.submitPrompt", "onCommand:promptCompiler.showLastCompilation", "onCommand:promptCompiler.checkService"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "promptCompiler.compilePrompt", "title": "Prompt Compiler: Compile and Compare Prompt" },
+      { "command": "promptCompiler.submitPrompt", "title": "Prompt Compiler: Compile and Submit Prompt" },
+      { "command": "promptCompiler.showLastCompilation", "title": "Prompt Compiler: Show Last Compilation Details" },
+      { "command": "promptCompiler.checkService", "title": "Prompt Compiler: Check Local Service" }
+    ],
+    "configuration": {
+      "title": "Prompt Compiler",
+      "properties": {
+        "promptCompiler.endpoint": {
+          "type": "string",
+          "default": "http://127.0.0.1:8765/v1/compile",
+          "description": "Local Prompt Compiler API endpoint."
+        },
+        "promptCompiler.allowRemoteEndpoint": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow a remote HTTPS endpoint. Disabled by default to prevent prompt or code exfiltration."
+        },
+        "promptCompiler.requestTimeoutMs": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 1000,
+          "maximum": 30000,
+          "description": "Maximum time to wait for the local compiler service."
+        },
+        "promptCompiler.protectSelectedCode": {
+          "type": "boolean",
+          "default": true,
+          "description": "Wrap a selection from a source-code editor in a fenced code block before compilation."
+        },
+        "promptCompiler.codexExecutable": {
+          "type": "string",
+          "default": "codex",
+          "description": "Path or command name for Codex CLI, used only after explicit confirmation."
+        },
+        "promptCompiler.codexSandbox": {
+          "type": "string",
+          "default": "read-only",
+          "enum": ["read-only", "workspace-write"],
+          "description": "Codex permission mode. Use workspace-write only when you want Codex to modify files in the open workspace."
+        },
+        "promptCompiler.agentProfiles": {
+          "type": "array",
+          "default": [],
+          "description": "Additional CLI agents. Prompts are sent through standard input; arguments are never shell-interpreted.",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "command"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "command": { "type": "string" },
+              "args": { "type": "array", "items": { "type": "string" }, "default": [] }
+            }
+          }
+        },
+        "promptCompiler.defaultAgentId": {
+          "type": "string",
+          "default": "codex",
+          "description": "Agent profile ID used by Compile and Submit Prompt."
+        },
+        "promptCompiler.confirmAgentHandoff": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask for confirmation before a compiled prompt is submitted to an agent account."
+        },
+        "promptCompiler.inputCostPerMillionTokens": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "Your coding agent provider's input-token price per one million tokens. Zero disables currency estimates."
+        },
+        "promptCompiler.enableDuplicateRemoval": {
+          "type": "boolean",
+          "default": false,
+          "description": "Opt in to removal of exact duplicate prose sentences."
+        },
+        "promptCompiler.enableFillerRemoval": {
+          "type": "boolean",
+          "default": false,
+          "description": "Opt in to removal of courtesy prefixes such as 'please'."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "package": "vsce package --no-dependencies",
+    "prepublishOnly": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.5.4"
+  }
+}
